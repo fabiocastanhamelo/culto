@@ -8,7 +8,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   // Handle CORS
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -36,6 +36,7 @@ serve(async (req) => {
         last_name: nome.split(' ').slice(1).join(' ') || 'Doador'
       },
       external_reference: transactionId.toString(),
+      // @ts-ignore - Deno global available in Edge Functions
       notification_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/webhook-pagamento`
     }
 
@@ -74,7 +75,7 @@ serve(async (req) => {
         status: 200
       }
     )
-  } catch (error) {
+  } catch (error: any) {
     return new Response(
       JSON.stringify({ error: error.message }),
       { 
