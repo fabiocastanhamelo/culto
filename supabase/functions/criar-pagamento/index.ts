@@ -26,71 +26,48 @@ serve(async (req) => {
     // @ts-ignore - Deno global available in Edge Functions
     const mercadoPagoAccessToken = Deno.env.get('MERCADO_PAGO_ACCESS_TOKEN')
     
-    // Obter origin de forma robusta
-    let origin = req.headers.get('origin')
-    if (!origin) {
-      const referer = req.headers.get('referer')
-      if (referer) {
-        try {
-          const url = new URL(referer)
-          origin = `${url.protocol}//${url.host}`
-        } catch {
-          origin = 'http://localhost:5173'
-        }
-      } else {
-        origin = 'http://localhost:5173'
-      }
-    }
-    
-    // Garantir que as URLs sejam válidas
-    const backUrls = {
-      success: `${origin}/`,
-      failure: `${origin}/`,
-      pending: `${origin}/`
-    }
-    
-    const preference = {
-      items: [
-        {
-          title: '16º Culto de Ação de Graças - Doação',
-          description: `Doação de ${nome}`,
-          quantity: 1,
-          unit_price: parseFloat(valor),
-          currency_id: 'BRL'
-        }
-      ],
+    const paymentData = {
+      transaction_amount: parseFloat(valor),
+      description: `Doação - 16º Culto de Ação de Graças`,
+      payment_method_id: 'pix',
       payer: {
-        name: nome,
-        phone: {
-          number: telefone.replace(/\D/g, '')
-        }
+        email: `doador-${transactionId}@nomesagrado.com.br`,
+        first_name: nome.split(' ')[0],
+        last_name: nome.split(' ').slice(1).join(' ') || 'Doador'
       },
-      back_urls: backUrls,
-      auto_return: 'approved',
-      external_reference: transactionId,
+      external_reference: transactionId.toString(),
       notification_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/webhook-pagamento`
     }
 
-    const response = await fetch('https://api.mercadopago.com/checkout/preferences', {
+    const response = await fetch('https://api.mercadopago.com/v1/payments', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${mercadoPagoAccessToken}`
+        'Authorization': `Bearer ${mercadoPagoAccessToken}`,
+        'X-Idempotency-Key': transactionId.toString()
       },
-      body: JSON.stringify(preference)
+      body: JSON.stringify(paymentData)
     })
 
     if (!response.ok) {
       const error = await response.text()
-      throw new Error(`Erro ao criar preferência: ${error}`)
+      throw new Error(`Erro ao criar pagamento Pix: ${error}`)
     }
 
     const data = await response.json()
+    
+    // Extraindo dados do Pix
+    const pixData = data.point_of_interaction?.transaction_data
+
+    if (!pixData || !pixData.qr_code) {
+       throw new Error('QR Code não gerado pelo Mercado Pago')
+    }
 
     return new Response(
       JSON.stringify({ 
-        init_point: data.init_point,
-        preference_id: data.id 
+        qr_code: pixData.qr_code,
+        qr_code_base64: pixData.qr_code_base64,
+        payment_id: data.id 
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

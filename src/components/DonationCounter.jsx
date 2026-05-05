@@ -58,7 +58,7 @@ export default function DonationCounter() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="relative bg-gradient-to-br from-primary-900/30 to-primary-950/30 backdrop-blur-xl rounded-3xl p-12 border border-primary-500/20 overflow-hidden"
+          className="relative bg-gradient-to-br from-primary-900/30 to-primary-950/30 backdrop-blur-xl rounded-3xl p-6 sm:p-8 md:p-12 border border-primary-500/20 overflow-hidden"
         >
           {/* Efeito de brilho de fundo */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary-600/20 rounded-full blur-[120px] -z-10" />
@@ -73,10 +73,10 @@ export default function DonationCounter() {
               🎯 Total Arrecadado
             </motion.h2>
 
-            <div className="mb-8">
+            <div className="mb-8 w-full flex justify-center overflow-x-auto overflow-y-hidden no-scrollbar">
               <NumberTicker
                 value={totalAmount}
-                className="text-6xl md:text-8xl font-bold bg-gradient-to-r from-primary-400 via-primary-300 to-primary-500 bg-clip-text text-transparent"
+                className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-primary-400 via-primary-300 to-primary-500 bg-clip-text text-transparent whitespace-nowrap px-2"
               />
             </div>
 

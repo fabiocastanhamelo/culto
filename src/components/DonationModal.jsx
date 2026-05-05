@@ -10,6 +10,16 @@ export default function DonationModal({ isOpen, onClose }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [pixData, setPixData] = useState(null)
+  const [copied, setCopied] = useState(false)
+
+  const handleCopyPix = () => {
+    if (pixData?.qr_code) {
+      navigator.clipboard.writeText(pixData.qr_code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -119,10 +129,18 @@ export default function DonationModal({ isOpen, onClose }) {
         throw new Error(errorData.error || 'Erro ao criar pagamento')
       }
 
-      const { init_point } = await response.json()
+      const responseData = await response.json()
+      
+      if (!responseData.qr_code) {
+        throw new Error('Não foi possível gerar o código Pix.')
+      }
 
-      // Redirecionar para o Mercado Pago
-      window.location.href = init_point
+      // Exibir os dados do Pix na tela
+      setPixData({ 
+        qr_code: responseData.qr_code, 
+        qr_code_base64: responseData.qr_code_base64 
+      })
+      setLoading(false)
 
     } catch (err) {
       setError(err.message || 'Erro ao processar doação')
@@ -181,7 +199,10 @@ export default function DonationModal({ isOpen, onClose }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
+            onClick={() => {
+              setPixData(null)
+              onClose()
+            }}
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           />
 
@@ -194,7 +215,10 @@ export default function DonationModal({ isOpen, onClose }) {
           >
             {/* Close Button */}
             <button
-              onClick={onClose}
+              onClick={() => {
+                setPixData(null)
+                onClose()
+              }}
               className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
             >
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -202,16 +226,73 @@ export default function DonationModal({ isOpen, onClose }) {
               </svg>
             </button>
 
-            {/* Header */}
-            <div className="text-center mb-6">
-              <div className="text-5xl mb-3">💝</div>
-              <h3 className="text-2xl font-bold text-white mb-2">
-                Faça sua Contribuição
-              </h3>
-              <p className="text-gray-400 text-sm">
-                Sua doação ajuda a realizar este evento especial
-              </p>
-            </div>
+            {pixData ? (
+              <div className="flex flex-col items-center animate-fade-in">
+                <div className="text-5xl mb-3">📸</div>
+                <h3 className="text-2xl font-bold text-white mb-2 text-center">
+                  Escaneie o QR Code
+                </h3>
+                <p className="text-gray-400 text-sm text-center mb-6">
+                  Abra o aplicativo do seu banco e pague via Pix
+                </p>
+
+                <div className="bg-white p-4 rounded-xl mb-6">
+                  <img
+                    src={`data:image/jpeg;base64,${pixData.qr_code_base64}`}
+                    alt="QR Code Pix"
+                    className="w-48 h-48"
+                  />
+                </div>
+
+                <div className="w-full mb-6">
+                  <p className="text-sm text-gray-300 font-medium mb-2">Pix Copia e Cola:</p>
+                  <div className="flex relative">
+                    <input
+                      type="text"
+                      readOnly
+                      value={pixData.qr_code}
+                      className="w-full px-4 py-3 pr-12 bg-slate-800/50 border border-slate-700 rounded-xl text-gray-400 text-sm focus:outline-none"
+                    />
+                    <button
+                      onClick={handleCopyPix}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-primary-400 hover:text-primary-300 transition-colors"
+                      title="Copiar código"
+                    >
+                      {copied ? (
+                        <svg className="w-5 h-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setPixData(null)
+                    onClose()
+                  }}
+                  className="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all border border-slate-600"
+                >
+                  Fechar
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Header */}
+                <div className="text-center mb-6">
+                  <div className="text-5xl mb-3">💝</div>
+                  <h3 className="text-2xl font-bold text-white mb-2">
+                    Faça sua Contribuição
+                  </h3>
+                  <p className="text-gray-400 text-sm">
+                    Sua doação ajuda a realizar este evento especial
+                  </p>
+                </div>
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -300,6 +381,8 @@ export default function DonationModal({ isOpen, onClose }) {
             <p className="mt-4 text-xs text-center text-gray-500">
               🔒 Pagamento seguro via Mercado Pago
             </p>
+              </>
+            )}
           </motion.div>
         </div>
       )}
