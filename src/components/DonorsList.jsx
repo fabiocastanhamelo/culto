@@ -18,8 +18,7 @@ export default function DonorsList() {
         {
           event: '*',
           schema: 'public',
-          table: 'transactions',
-          filter: 'status=eq.approved'
+          table: 'donors'
         },
         () => {
           fetchRecentDonors()
@@ -35,10 +34,9 @@ export default function DonorsList() {
   const fetchRecentDonors = async () => {
     try {
       const { data, error } = await supabase
-        .from('transactions')
-        .select('donor_name, amount, created_at')
-        .eq('status', 'approved')
-        .order('created_at', { ascending: false })
+        .from('donors')
+        .select('name, total_donated, last_donation_at')
+        .order('last_donation_at', { ascending: false })
         .limit(20)
 
       if (error) throw error
@@ -87,12 +85,12 @@ function DonorCard({ donor }) {
         💝
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-white truncate">{donor.donor_name}</p>
+        <p className="font-semibold text-white truncate">{donor.name}</p>
         <p className="text-primary-400 font-bold">
           {new Intl.NumberFormat('pt-BR', {
             style: 'currency',
             currency: 'BRL',
-          }).format(donor.amount)}
+          }).format(donor.total_donated)}
         </p>
       </div>
     </div>
