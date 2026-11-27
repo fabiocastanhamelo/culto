@@ -117,7 +117,7 @@ export default function AccountabilitySection() {
           className="text-center max-w-3xl mx-auto"
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-primary-500/15 border border-primary-500/30 text-primary-300 text-xs font-semibold uppercase tracking-wider mb-4">
-            Transparência & Mordomia Cristã
+            Transparência
           </span>
           <h2 className="text-3xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-primary-100 to-primary-400 bg-clip-text text-transparent">
             Prestação de Contas Oficial
