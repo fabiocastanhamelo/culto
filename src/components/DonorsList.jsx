@@ -57,10 +57,13 @@ export default function DonorsList() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-3xl md:text-4xl font-bold text-center mb-12 bg-gradient-to-r from-primary-400 to-primary-600 bg-clip-text text-transparent"
+          className="text-3xl md:text-4xl font-bold text-center mb-4 bg-gradient-to-r from-primary-400 to-primary-600 bg-clip-text text-transparent"
         >
-          🌟 Últimas Contribuições
+          🙏 Gratidão a Todos que Contribuíram
         </motion.h2>
+        <p className="text-center text-gray-400 text-sm md:text-base mb-10 max-w-2xl mx-auto">
+          Cada oferta recebida foi fundamental para abençoar vidas durante o 16º Culto de Agradecimento.
+        </p>
 
         <div className="relative">
           {/* Gradientes laterais para efeito de fade */}
